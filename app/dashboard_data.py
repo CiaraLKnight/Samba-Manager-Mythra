@@ -18,15 +18,14 @@ STORAGE_MOUNTS = (
     ("Family storage", "/srv/mythra/family"),
 )
 COMMAND_TIMEOUT_SECONDS = 3
-SYSTEM_EXECUTABLE_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+SYSTEM_EXECUTABLE_PATH = (
+    "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+)
 
 
 def _samba_binary_installed():
     """Find smbd in standard system and administrative executable paths."""
-    return (
-        shutil.which("smbd", path=SYSTEM_EXECUTABLE_PATH)
-        is not None
-    )
+    return shutil.which("smbd", path=SYSTEM_EXECUTABLE_PATH) is not None
 
 
 def _run_read_only(command):
