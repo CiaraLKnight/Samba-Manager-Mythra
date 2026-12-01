@@ -119,12 +119,21 @@ def _get_service_status(unit_name):
 
 
 def _parse_findmnt_result(stdout):
-    """Parse the first filesystem record emitted by findmnt --json."""
+    """Prefer the real NFS mount when findmnt also reports an autofs layer."""
     try:
         payload = json.loads(stdout)
         filesystems = payload.get("filesystems", [])
         if not filesystems:
             return None
+
+        # systemd automounts can expose both an autofs record and the actual
+        # NFS mount at the same target. Prefer NFS so health and capacity are
+        # attributed to the storage filesystem rather than the automount stub.
+        for filesystem in filesystems:
+            fstype = filesystem.get("fstype", "")
+            if isinstance(fstype, str) and fstype.lower().startswith("nfs"):
+                return filesystem
+
         return filesystems[0]
     except (TypeError, ValueError, AttributeError):
         return None
