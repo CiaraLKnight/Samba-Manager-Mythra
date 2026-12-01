@@ -5,6 +5,7 @@ from unittest.mock import patch
 from app.dashboard_data import (
     _count_json_items,
     _parse_findmnt_result,
+    _samba_binary_installed,
     _parse_df_usage,
     _get_mount_status,
     parse_share_config,
@@ -12,6 +13,22 @@ from app.dashboard_data import (
 
 
 class DashboardDataTests(unittest.TestCase):
+    @patch("app.dashboard_data.shutil.which")
+    def test_samba_binary_search_includes_sbin_directories(self, which):
+        which.return_value = "/usr/sbin/smbd"
+
+        self.assertTrue(_samba_binary_installed())
+        which.assert_called_once_with(
+            "smbd",
+            path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        )
+
+    @patch("app.dashboard_data.shutil.which")
+    def test_samba_binary_is_missing_when_not_found(self, which):
+        which.return_value = None
+
+        self.assertFalse(_samba_binary_installed())
+
     def test_parse_share_config_ignores_global_and_special_shares(self):
         config = """
 [global]
