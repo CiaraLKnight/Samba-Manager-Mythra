@@ -1,256 +1,236 @@
-{% extends 'layout.html' %}
+{% extends "layout.html" %}
+
 {% block content %}
-<div class="page-header">
-  <h2>Dashboard</h2>
-  <div>
-    <span class="badge bg-primary">{{ now.strftime('%b %d, %Y') }}</span>
-  </div>
-</div>
+<div class="dashboard-page">
+  <header class="dashboard-header">
+    <div>
+      <div class="eyebrow">MYTHRA STORAGE MANAGER</div>
+      <h1 class="dashboard-title">System overview</h1>
+      <p class="dashboard-subtitle">A read-only view of Mythra services and Hexfire-backed storage.</p>
+    </div>
+    <div class="dashboard-header-actions">
+      <span class="last-updated"><i class="bi bi-clock-history me-1"></i> {{ now.strftime("%b %d, %Y · %I:%M %p") }}</span>
+      <a class="btn btn-outline-light btn-sm" href="{{ url_for('main.index') }}">
+        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+      </a>
+    </div>
+  </header>
 
-<div class="row">
-  <!-- Status Cards -->
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h6 class="text-muted mb-2">Samba Status</h6>
-            <h5 class="mb-0">
-              {% if installation_status.installed %}
-                <span class="text-success">Installed</span>
-              {% else %}
-                <span class="text-danger">Not Installed</span>
-              {% endif %}
-            </h5>
-          </div>
-          <div class="icon-box bg-primary bg-opacity-10 rounded-3 p-3">
-            <i class="bi bi-hdd-rack text-primary fs-4"></i>
-          </div>
-        </div>
-      </div>
+  <section class="health-banner {% if dashboard.samba.smbd == 'active' %}health-banner-ok{% else %}health-banner-attention{% endif %}" aria-label="Samba service health">
+    <div class="health-banner-icon">
+      <i class="bi {% if dashboard.samba.smbd == 'active' %}bi-shield-check{% else %}bi-shield-exclamation{% endif %}"></i>
     </div>
-  </div>
-  
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h6 class="text-muted mb-2">SMBD Service</h6>
-            <h5 class="mb-0">
-              {% if status.smbd == 'active' %}
-                <span class="text-success">Active</span>
-              {% else %}
-                <span class="text-danger">Inactive</span>
-              {% endif %}
-            </h5>
-          </div>
-          <div class="icon-box bg-success bg-opacity-10 rounded-3 p-3">
-            <i class="bi bi-server text-success fs-4"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h6 class="text-muted mb-2">NMBD Service</h6>
-            <h5 class="mb-0">
-              {% if status.nmbd == 'active' %}
-                <span class="text-success">Active</span>
-              {% else %}
-                <span class="text-danger">Inactive</span>
-              {% endif %}
-            </h5>
-          </div>
-          <div class="icon-box bg-info bg-opacity-10 rounded-3 p-3">
-            <i class="bi bi-diagram-3 text-info fs-4"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row mt-4">
-  <div class="col-lg-8">
-    <!-- Quick Actions -->
-    <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Quick Actions</h5>
-      </div>
-      <div class="card-body">
-        <div class="row g-3">
-          {% if not installation_status.installed %}
-            <div class="col-md-6">
-              <div class="alert alert-warning">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                <strong>Notice:</strong> Samba is not installed. Please go to the <a href="/setup" class="alert-link">Setup page</a> to install and configure Samba.
-              </div>
-            </div>
-          {% elif has_sudo %}
-            <div class="col-md-3">
-              <a href="/restart" class="btn btn-warning w-100 d-flex align-items-center justify-content-center">
-                <i class="bi bi-arrow-repeat me-2"></i>
-                Restart Service
-              </a>
-            </div>
-            <div class="col-md-3">
-              <a href="/setup" class="btn btn-primary w-100 d-flex align-items-center justify-content-center">
-                <i class="bi bi-tools me-2"></i>
-                Setup & Config
-              </a>
-            </div>
-            <div class="col-md-3">
-              <a href="/maintenance" class="btn btn-info w-100 d-flex align-items-center justify-content-center">
-                <i class="bi bi-wrench me-2"></i>
-                Maintenance
-              </a>
-            </div>
-            <div class="col-md-3">
-              <a href="#" onclick="openTerminal(); return false;" class="btn btn-secondary w-100 d-flex align-items-center justify-content-center">
-                <i class="bi bi-terminal me-2"></i>
-                Terminal
-              </a>
-            </div>
-          {% else %}
-            <div class="col-12">
-              <div class="alert alert-warning">
-                <i class="bi bi-shield-exclamation me-2"></i>
-                <strong>Warning:</strong> Sudo access is required to manage Samba service. 
-                Run this application with sudo privileges to enable full functionality.
-              </div>
-            </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-    
-    <!-- Shares Overview -->
-    <div class="card mt-4">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Shares Overview</h5>
-        <a href="/shares" class="btn btn-sm btn-outline-secondary">Manage Shares</a>
-      </div>
-      <div class="card-body">
-        {% if installation_status.shares %}
-          <div class="table-responsive">
-            <table class="table table-hover">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Path</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for share in installation_status.shares[:5] %}
-                  <tr>
-                    <td>{{ share.name }}</td>
-                    <td>{{ share.path }}</td>
-                    <td>
-                      <span class="badge bg-success">Active</span>
-                    </td>
-                  </tr>
-                {% endfor %}
-                {% if installation_status.shares|length > 5 %}
-                  <tr>
-                    <td colspan="3" class="text-center">
-                      <a href="/shares" class="text-primary">View all {{ installation_status.shares|length }} shares</a>
-                    </td>
-                  </tr>
-                {% endif %}
-              </tbody>
-            </table>
-          </div>
+    <div class="health-banner-copy">
+      <strong>
+        {% if dashboard.samba.smbd == "active" %}
+          Mythra is online
+        {% elif dashboard.samba.smbd == "not-installed" %}
+          Samba is not installed
         {% else %}
-          <div class="text-center py-4">
-            <i class="bi bi-folder-x display-4 text-muted"></i>
-            <p class="mt-3">No shares configured yet.</p>
-            <a href="/shares" class="btn btn-sm btn-primary">Add Share</a>
-          </div>
+          Samba service needs attention
         {% endif %}
-      </div>
+      </strong>
+      <span>
+        {% if dashboard.samba.smbd == "active" %}
+          The SMB file service is reporting active.
+        {% elif dashboard.samba.smbd == "not-installed" %}
+          The Samba executable was not found on this host.
+        {% else %}
+          Current service state: {{ dashboard.samba.smbd }}. The dashboard has not attempted to change it.
+        {% endif %}
+      </span>
     </div>
-  </div>
-  
-  <div class="col-lg-4">
-    <!-- Configuration Management -->
-    <div class="card">
-      <div class="card-header">
-        <h5 class="mb-0">Configuration</h5>
+    <div class="health-banner-state">
+      <span class="status-dot {% if dashboard.samba.smbd == 'active' %}status-dot-ok{% else %}status-dot-muted{% endif %}"></span>
+      {{ dashboard.samba.smbd|replace("-", " ")|title }}
+    </div>
+  </section>
+
+  <section class="metric-grid" aria-label="System summary">
+    <article class="metric-card">
+      <div class="metric-card-top">
+        <span class="metric-label">Configured shares</span>
+        <span class="metric-icon"><i class="bi bi-folder2-open"></i></span>
       </div>
-      <div class="card-body">
-        <div class="d-grid gap-3">
+      <div class="metric-value">
+        {% if dashboard.shares.status == "unavailable" %}—{% else %}{{ dashboard.share_count }}{% endif %}
+      </div>
+      <div class="metric-footnote">
+        {% if dashboard.shares.status == "available" %}Read from Samba configuration{% elif dashboard.shares.status == "partial" %}Partially readable configuration{% else %}Configuration unavailable{% endif %}
+      </div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-card-top">
+        <span class="metric-label">Active SMB sessions</span>
+        <span class="metric-icon metric-icon-blue"><i class="bi bi-pc-display"></i></span>
+      </div>
+      <div class="metric-value">
+        {% if dashboard.sessions.count is none %}—{% else %}{{ dashboard.sessions.count }}{% endif %}
+      </div>
+      <div class="metric-footnote">
+        {% if dashboard.sessions.status == "available" %}Reported by smbstatus{% else %}Session information unavailable{% endif %}
+      </div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-card-top">
+        <span class="metric-label">NFS mounts healthy</span>
+        <span class="metric-icon metric-icon-purple"><i class="bi bi-database"></i></span>
+      </div>
+      <div class="metric-value">{{ dashboard.storage.mounted_count }}<span class="metric-denominator"> / {{ dashboard.storage.mount_count }}</span></div>
+      <div class="metric-footnote">Hexfire storage locations detected as NFS</div>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-card-top">
+        <span class="metric-label">Mythra uptime</span>
+        <span class="metric-icon metric-icon-amber"><i class="bi bi-activity"></i></span>
+      </div>
+      <div class="metric-value metric-value-uptime">
+        {% if dashboard.uptime_seconds is not none %}
+          {% set uptime = dashboard.uptime_seconds %}
+          {% if uptime >= 86400 %}{{ uptime // 86400 }}d {% endif %}{{ (uptime % 86400) // 3600 }}h {{ (uptime % 3600) // 60 }}m
+        {% else %}—{% endif %}
+      </div>
+      <div class="metric-footnote">{{ dashboard.host }}</div>
+    </article>
+  </section>
+
+  <div class="dashboard-columns">
+    <div class="dashboard-main-column">
+      <section class="panel">
+        <div class="panel-heading">
           <div>
-            <h6 class="text-muted mb-2">Export Configuration</h6>
-            <p class="small">Download your current Samba configuration as a backup file</p>
-            <a href="/export" class="btn btn-primary w-100 d-flex align-items-center justify-content-center">
-              <i class="bi bi-download me-2"></i>
-              Export Config
-            </a>
+            <h2><i class="bi bi-hdd-stack me-2"></i>Storage locations</h2>
+            <p>Mounted NFS exports presented by Hexfire</p>
           </div>
-          
-          <hr>
-          
-          <div>
-            <h6 class="text-muted mb-2">Import Configuration</h6>
-            <p class="small">Upload a previously exported configuration file</p>
-            <form action="/import" method="POST" enctype="multipart/form-data">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-              <div class="input-group">
-                <input type="file" name="file" class="form-control" required>
-                <button type="submit" class="btn btn-primary">
-                  <i class="bi bi-upload"></i>
-                </button>
-              </div>
-            </form>
-          </div>
+          <span class="panel-count">{{ dashboard.storage.mounted_count }} of {{ dashboard.storage.mount_count }} mounted</span>
         </div>
-      </div>
-    </div>
-    
-    <!-- Users Overview -->
-    <div class="card mt-4">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Users Overview</h5>
-        <a href="/users" class="btn btn-sm btn-outline-secondary">Manage Users</a>
-      </div>
-      <div class="card-body">
-        {% if installation_status.users %}
-          <div class="list-group list-group-flush">
-            {% for user in installation_status.users[:5] %}
-              <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
-                <div class="d-flex align-items-center">
-                  <div class="avatar bg-primary bg-opacity-10 rounded-circle p-2 me-3">
-                    <i class="bi bi-person text-primary"></i>
-                  </div>
-                  <span>{{ user.username }}</span>
+
+        <div class="storage-list">
+          {% for mount in dashboard.storage.mounts %}
+          <article class="storage-row">
+            <div class="storage-row-heading">
+              <div class="storage-name">
+                <span class="storage-icon"><i class="bi bi-folder2"></i></span>
+                <div>
+                  <strong>{{ mount.name }}</strong>
+                  <span class="storage-path">{{ mount.path }}</span>
                 </div>
-                <span class="badge {% if user.enabled %}bg-success{% else %}bg-danger{% endif %}">
-                  {{ 'Enabled' if user.enabled else 'Disabled' }}
-                </span>
               </div>
-            {% endfor %}
-            {% if installation_status.users|length > 5 %}
-              <div class="text-center mt-3">
-                <a href="/users" class="text-primary">View all {{ installation_status.users|length }} users</a>
-              </div>
+              <span class="mini-status {% if mount.status == 'mounted' %}mini-status-ok{% elif mount.status == 'unavailable' %}mini-status-bad{% else %}mini-status-muted{% endif %}">
+                {{ mount.status|replace("-", " ")|title }}
+              </span>
+            </div>
+
+            {% if mount.percent_used is not none %}
+            <div class="storage-progress" role="progressbar" aria-label="{{ mount.name }} storage used" aria-valuenow="{{ mount.percent_used }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="storage-progress-bar {% if mount.percent_used >= 90 %}storage-progress-danger{% elif mount.percent_used >= 75 %}storage-progress-warning{% endif %}" style="width: {{ [mount.percent_used, 100]|min }}%"></div>
+            </div>
+            <div class="storage-details">
+              <span>{{ mount.percent_used }}% used · {{ mount.used_bytes|filesizeformat(true) }} of {{ mount.total_bytes|filesizeformat(true) }}</span>
+              <span>{{ mount.available_bytes|filesizeformat(true) }} free</span>
+            </div>
+            {% else %}
+            <div class="storage-unavailable">Capacity information is unavailable to the dashboard service.</div>
             {% endif %}
+
+            {% if mount.source %}
+            <div class="storage-source"><i class="bi bi-diagram-2 me-1"></i>{{ mount.source }} · {{ mount.filesystem }}</div>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2><i class="bi bi-folder-symlink me-2"></i>Shared folders</h2>
+            <p>Shares currently found in the Samba configuration</p>
           </div>
+          <a class="panel-link" href="{{ url_for('main.shares') }}">View shares <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+
+        {% if dashboard.shares.items %}
+        <div class="table-responsive">
+          <table class="table dashboard-table align-middle mb-0">
+            <thead>
+              <tr><th>Share</th><th>Server path</th><th>Type</th></tr>
+            </thead>
+            <tbody>
+              {% for share in dashboard.shares.items[:8] %}
+              <tr>
+                <td><span class="share-name"><i class="bi bi-folder me-2"></i>{{ share.name }}</span></td>
+                <td><code>{{ share.path }}</code></td>
+                <td><span class="share-type">SMB share</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% elif dashboard.shares.status == "unavailable" %}
+        <div class="empty-state">
+          <i class="bi bi-file-lock2"></i>
+          <strong>Share configuration unavailable</strong>
+          <span>{{ dashboard.shares.message or "The dashboard process cannot read the Samba configuration files." }}</span>
+        </div>
         {% else %}
-          <div class="text-center py-4">
-            <i class="bi bi-people display-4 text-muted"></i>
-            <p class="mt-3">No Samba users detected.</p>
-            <a href="/users" class="btn btn-sm btn-primary">Add User</a>
-          </div>
+        <div class="empty-state">
+          <i class="bi bi-folder-x"></i>
+          <strong>No shares found</strong>
+          <span>No share sections with a configured path were found.</span>
+        </div>
         {% endif %}
-      </div>
+      </section>
     </div>
+
+    <aside class="dashboard-side-column">
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2><i class="bi bi-heart-pulse me-2"></i>Service health</h2>
+            <p>Read-only system status</p>
+          </div>
+        </div>
+        <div class="service-list">
+          <div class="service-row">
+            <div class="service-indicator {% if dashboard.samba.smbd == 'active' %}service-indicator-ok{% endif %}"></div>
+            <div class="service-copy"><strong>SMB daemon</strong><span>smbd.service</span></div>
+            <span class="service-state">{{ dashboard.samba.smbd|replace("-", " ")|title }}</span>
+          </div>
+          <div class="service-row">
+            <div class="service-indicator {% if dashboard.samba.nmbd == 'active' %}service-indicator-ok{% endif %}"></div>
+            <div class="service-copy"><strong>NetBIOS daemon</strong><span>nmbd.service</span></div>
+            <span class="service-state">{{ dashboard.samba.nmbd|replace("-", " ")|title }}</span>
+          </div>
+        </div>
+        <div class="panel-note"><i class="bi bi-lock me-1"></i> Dashboard monitoring does not issue service-control commands.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2><i class="bi bi-clock-history me-2"></i>Recent activity</h2>
+            <p>Administrative event history</p>
+          </div>
+        </div>
+        <div class="empty-state compact-empty-state">
+          <i class="bi bi-journal-text"></i>
+          <strong>Audit logging is planned</strong>
+          <span>{{ dashboard.activity.message }}</span>
+        </div>
+      </section>
+
+      <section class="panel panel-guidance">
+        <div class="guidance-icon"><i class="bi bi-shield-lock"></i></div>
+        <div>
+          <strong>Storage stays on Hexfire</strong>
+          <p>Mythra manages identities and SMB access. Hexfire remains responsible for physical storage and filesystem ownership.</p>
+        </div>
+      </section>
+    </aside>
   </div>
 </div>
 {% endblock %}
