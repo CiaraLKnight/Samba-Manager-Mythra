@@ -12,10 +12,13 @@ import subprocess
 
 CONFIG_FILES = ("/etc/samba/smb.conf", "/etc/samba/shares.conf")
 STORAGE_MOUNTS = (
-    ("User storage", "/srv/mythra/users"),
-    ("Shared storage", "/srv/mythra/shared"),
-    ("Public storage", "/srv/mythra/public"),
-    ("Family storage", "/srv/mythra/family"),
+    ("Users (parent export)", "/srv/mythra/users"),
+    ("Cici (private export)", "/srv/mythra/users/ciarak"),
+    ("David (private export)", "/srv/mythra/users/davidb"),
+    ("Shared (parent export)", "/srv/mythra/shared"),
+    ("Shared Photos (nested export)", "/srv/mythra/shared/shared-photos"),
+    ("Public", "/srv/mythra/public"),
+    ("Family", "/srv/mythra/family"),
 )
 COMMAND_TIMEOUT_SECONDS = 3
 SYSTEM_EXECUTABLE_PATH = (
