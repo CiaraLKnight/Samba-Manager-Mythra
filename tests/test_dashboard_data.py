@@ -67,7 +67,7 @@ class DashboardDataTests(unittest.TestCase):
 
     def test_df_parser_returns_byte_counts_and_percentage(self):
         usage = _parse_df_usage(
-            "1B-blocks Used Available Use%\\n"
+            "1B-blocks Used Available Use%\n"
             "1000000 250000 750000 25%"
         )
         self.assertEqual(
@@ -82,7 +82,7 @@ class DashboardDataTests(unittest.TestCase):
 
     def test_df_parser_rejects_incomplete_output(self):
         self.assertIsNone(_parse_df_usage(""))
-        self.assertIsNone(_parse_df_usage("header\\nnot-a-valid-row"))
+        self.assertIsNone(_parse_df_usage("header\nnot-a-valid-row"))
 
     @patch("app.dashboard_data._run_read_only")
     def test_non_nfs_path_does_not_report_disk_capacity(self, run_command):
