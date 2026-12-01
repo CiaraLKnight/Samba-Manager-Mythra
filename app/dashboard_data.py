@@ -289,6 +289,8 @@ def get_dashboard_data():
         },
         "activity": {
             "status": "not-configured",
-            "message": "Application audit history will appear here after audit logging is implemented.",
+            "message": (
+                "Application audit history will appear here after audit logging is implemented."
+            ),
         },
     }
