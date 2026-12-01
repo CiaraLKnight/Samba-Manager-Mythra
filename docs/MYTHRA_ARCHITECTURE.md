@@ -64,8 +64,12 @@ The initial dashboard is read-only. It collects:
 - Samba daemon service state.
 - Configured share names and paths from known Samba configuration files.
 - Active SMB session count, when the unprivileged service can read it.
-- NFS mount type, source, and capacity for configured Mythra storage mountpoints.
+- NFS mount type, source, and capacity for the seven known Mythra mountpoints:
+  - Parent exports: users, shared, public, and family.
+  - Nested exports: Cici's private directory, David's private directory, and shared photos.
 - A clear placeholder until application audit logging is implemented.
+
+NFS capacity is reported per export and must not be summed across parent and nested exports. Different exports may expose the same underlying storage or quota scope.
 
 All system commands use argument arrays, fixed arguments, and a short timeout. The collector does not call sudo or perform writes. Missing permissions, unsupported command output, and collection failures must be represented as unknown or unavailable—not as healthy status or zero usage.
 
