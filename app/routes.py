@@ -22,6 +22,7 @@ from flask import (
 from flask_login import current_user, login_required
 
 from .samba_utils import *
+from .dashboard_data import get_dashboard_data
 
 bp = Blueprint("main", __name__)
 
@@ -119,21 +120,13 @@ def validate_share_path(path):
 @bp.route("/")
 @login_required
 def index():
-    # Get Samba service status
-    status = get_samba_status()
-    has_sudo = check_sudo_access()
-
-    # Get Samba installation status
-    installation_status = get_samba_installation_status()
-
-    # Add datetime for the template
+    """Render the read-only Mythra Storage Manager dashboard."""
+    dashboard = get_dashboard_data()
     now = datetime.datetime.now()
 
     return render_template(
         "index.html",
-        status=status,
-        has_sudo=has_sudo,
-        installation_status=installation_status,
+        dashboard=dashboard,
         now=now,
     )
 
