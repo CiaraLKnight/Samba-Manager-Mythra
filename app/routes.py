@@ -21,8 +21,8 @@ from flask import (
 )
 from flask_login import current_user, login_required
 
-from .samba_utils import *
 from .dashboard_data import get_dashboard_data
+from .samba_utils import *
 
 bp = Blueprint("main", __name__)
 
