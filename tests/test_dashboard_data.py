@@ -46,7 +46,7 @@ class DashboardDataTests(unittest.TestCase):
             [{"name": "Private", "path": "/srv/mythra/users/example"}],
         )
 
-    def test_findmnt_parser_returns_first_filesystem(self):
+    def test_findmnt_parser_returns_nfs_filesystem(self):
         payload = (
             '{"filesystems": [{"target": "/srv/mythra/shared", '
             '"source": "10.0.0.254:/mythra-media/shared", "fstype": "nfs4"}]}'
@@ -54,6 +54,22 @@ class DashboardDataTests(unittest.TestCase):
         self.assertEqual(
             _parse_findmnt_result(payload)["fstype"],
             "nfs4",
+        )
+
+    def test_findmnt_parser_prefers_nfs_over_autofs_layer(self):
+        payload = (
+            '{"filesystems": ['
+            '{"target": "/srv/mythra/family", "source": "systemd-1", '
+            '"fstype": "autofs"},'
+            '{"target": "/srv/mythra/family", '
+            '"source": "10.0.0.254:/mythra-media/family", "fstype": "nfs4"}'
+            ']}'
+        )
+        mount = _parse_findmnt_result(payload)
+        self.assertEqual(mount["fstype"], "nfs4")
+        self.assertEqual(
+            mount["source"],
+            "10.0.0.254:/mythra-media/family",
         )
 
     def test_findmnt_parser_handles_invalid_or_empty_payload(self):
