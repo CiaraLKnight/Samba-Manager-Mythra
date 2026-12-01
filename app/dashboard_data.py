@@ -131,6 +131,32 @@ def _parse_findmnt_result(stdout):
         return None
 
 
+def _parse_df_usage(stdout):
+    """Parse byte counts from df output; return None for incomplete output."""
+    lines = (stdout or "").strip().splitlines()
+    if len(lines) < 2:
+        return None
+
+    values = lines[-1].split()
+    if len(values) < 4:
+        return None
+
+    try:
+        total = int(values[0])
+        used = int(values[1])
+        available = int(values[2])
+        percent_used = float(values[3].rstrip("%"))
+    except (TypeError, ValueError):
+        return None
+
+    return {
+        "total_bytes": total,
+        "used_bytes": used,
+        "available_bytes": available,
+        "percent_used": percent_used,
+    }
+
+
 def _get_mount_status(name, path):
     result = _run_read_only(
         [
@@ -172,14 +198,21 @@ def _get_mount_status(name, path):
 
     filesystem = record.get("fstype")
     is_nfs = isinstance(filesystem, str) and filesystem.startswith("nfs")
-    try:
-        usage = shutil.disk_usage(path)
-        total = usage.total
-        used = usage.used
-        available = usage.free
-        percent_used = round((used / total) * 100, 1) if total else 0
-    except OSError:
+    usage_result = _run_read_only(
+        ["df", "-B1", "--output=size,used,avail,pcent", path]
+    )
+    usage = (
+        _parse_df_usage(usage_result.stdout)
+        if usage_result is not None and usage_result.returncode == 0
+        else None
+    )
+    if usage is None:
         total = used = available = percent_used = None
+    else:
+        total = usage["total_bytes"]
+        used = usage["used_bytes"]
+        available = usage["available_bytes"]
+        percent_used = usage["percent_used"]
 
     return {
         "name": name,
