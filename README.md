@@ -1,6 +1,30 @@
-# Samba Manager
+# Mythra Storage Manager
 
-A comprehensive web-based interface for managing Samba file sharing on Linux systems.
+A Mythra-specific storage and Samba administration interface, adapted from [lyarinet/Samba-Manager](https://github.com/lyarinet/Samba-Manager).
+
+> **Development status:** Early development. The current Mythra milestone is a read-only dashboard. This fork is not ready to install on the production Mythra VM. Do not run the inherited upstream installation scripts on Mythra.
+
+## Mythra architecture
+
+Mythra is the identity and SMB access gateway. Hexfire remains the storage authority for physical disks, ZFS datasets, NFS exports, filesystem ownership, and permissions. Mythra Storage Manager coordinates these responsibilities without changing NFS-backed storage from Mythra.
+
+See [docs/MYTHRA_ARCHITECTURE.md](docs/MYTHRA_ARCHITECTURE.md) for the design boundaries, account-provisioning workflow, and development rules.
+
+## Current milestone
+
+- Mythra branding and dark dashboard shell.
+- Read-only collection of Samba service state, configured shares, SMB sessions, NFS mount health, and storage capacity.
+- Explicit unavailable states when the application cannot read a metric.
+- No dashboard actions that change accounts, shares, permissions, configuration, storage, or services.
+
+The dashboard collector does not use sudo and does not modify system state.
+
+---
+
+## Upstream project
+
+The following feature descriptions and installation documentation are inherited from the upstream project. They are not a statement that these features are currently safe or adapted for Mythra.
+
 
 ![Samba Manager](image.png)
 
