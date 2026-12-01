@@ -18,6 +18,15 @@ STORAGE_MOUNTS = (
     ("Family storage", "/srv/mythra/family"),
 )
 COMMAND_TIMEOUT_SECONDS = 3
+SYSTEM_EXECUTABLE_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+
+def _samba_binary_installed():
+    """Find smbd in standard system and administrative executable paths."""
+    return (
+        shutil.which("smbd", path=SYSTEM_EXECUTABLE_PATH)
+        is not None
+    )
 
 
 def _run_read_only(command):
@@ -271,7 +280,7 @@ def _get_uptime_seconds():
 
 def get_dashboard_data():
     """Collect read-only dashboard data for Mythra and its NFS mounts."""
-    samba_installed = shutil.which("smbd") is not None
+    samba_installed = _samba_binary_installed()
     smbd_status = _get_service_status("smbd") if samba_installed else "not-installed"
     nmbd_status = _get_service_status("nmbd") if samba_installed else "not-installed"
 
