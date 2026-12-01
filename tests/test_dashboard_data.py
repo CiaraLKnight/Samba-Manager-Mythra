@@ -1,9 +1,12 @@
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from app.dashboard_data import (
     _count_json_items,
     _parse_findmnt_result,
     _parse_df_usage,
+    _get_mount_status,
     parse_share_config,
 )
 
@@ -80,6 +83,22 @@ class DashboardDataTests(unittest.TestCase):
     def test_df_parser_rejects_incomplete_output(self):
         self.assertIsNone(_parse_df_usage(""))
         self.assertIsNone(_parse_df_usage("header\\nnot-a-valid-row"))
+
+    @patch("app.dashboard_data._run_read_only")
+    def test_non_nfs_path_does_not_report_disk_capacity(self, run_command):
+        run_command.return_value = SimpleNamespace(
+            returncode=0,
+            stdout=(
+                '{"filesystems": [{"target": "/", "source": "/dev/vda1", '
+                '"fstype": "ext4"}]}'
+            ),
+        )
+
+        mount = _get_mount_status("Shared storage", "/srv/mythra/shared")
+
+        self.assertEqual(mount["status"], "unexpected-filesystem")
+        self.assertIsNone(mount["total_bytes"])
+        run_command.assert_called_once()
 
 
 if __name__ == "__main__":
