@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from app.dashboard_data import (
+    STORAGE_MOUNTS,
     _count_json_items,
     _parse_findmnt_result,
     _samba_binary_installed,
@@ -13,6 +14,23 @@ from app.dashboard_data import (
 
 
 class DashboardDataTests(unittest.TestCase):
+    def test_storage_inventory_includes_all_parent_and_nested_mounts(self):
+        self.assertEqual(
+            STORAGE_MOUNTS,
+            (
+                ("Users (parent export)", "/srv/mythra/users"),
+                ("Cici (private export)", "/srv/mythra/users/ciarak"),
+                ("David (private export)", "/srv/mythra/users/davidb"),
+                ("Shared (parent export)", "/srv/mythra/shared"),
+                (
+                    "Shared Photos (nested export)",
+                    "/srv/mythra/shared/shared-photos",
+                ),
+                ("Public", "/srv/mythra/public"),
+                ("Family", "/srv/mythra/family"),
+            ),
+        )
+
     @patch("app.dashboard_data.shutil.which")
     def test_samba_binary_search_includes_sbin_directories(self, which):
         which.return_value = "/usr/sbin/smbd"
