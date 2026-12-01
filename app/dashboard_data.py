@@ -5,7 +5,6 @@ It does not invoke sudo, accept arbitrary paths, or modify Samba or storage.
 """
 
 import json
-import os
 import shutil
 import socket
 import subprocess
@@ -198,14 +197,13 @@ def _get_mount_status(name, path):
 
     filesystem = record.get("fstype")
     is_nfs = isinstance(filesystem, str) and filesystem.startswith("nfs")
-    usage_result = _run_read_only(
-        ["df", "-B1", "--output=size,used,avail,pcent", path]
-    )
-    usage = (
-        _parse_df_usage(usage_result.stdout)
-        if usage_result is not None and usage_result.returncode == 0
-        else None
-    )
+    usage = None
+    if is_nfs:
+        usage_result = _run_read_only(
+            ["df", "-B1", "--output=size,used,avail,pcent", path]
+        )
+        if usage_result is not None and usage_result.returncode == 0:
+            usage = _parse_df_usage(usage_result.stdout)
     if usage is None:
         total = used = available = percent_used = None
     else:
