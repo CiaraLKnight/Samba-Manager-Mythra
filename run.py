@@ -32,6 +32,10 @@ def main():
     )
     args = parser.parse_args()
 
+    # This runner is for local development only. Production is expected to
+    # terminate TLS in front of a WSGI server with secure cookies enabled.
+    os.environ.setdefault("MYTHRA_STORAGE_MANAGER_COOKIE_SECURE", "0")
+
     app = create_app()
     app.run(host=args.host, port=args.port, debug=args.debug)
 
