@@ -37,7 +37,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Light Professional Theme */
+      /* Mythra dark theme */
       --primary: #34d399;      /* Blue 600 */
       --primary-light: #6ee7b7; /* Blue 500 */
       --primary-dark: #059669;  /* Blue 700 */
@@ -94,7 +94,7 @@
     }
     
     .form-control {
-      background-color: #0b100f;
+      background-color: #0d1511;
       color: var(--text-primary);
       border-color: var(--border-color);
     }
@@ -103,7 +103,7 @@
       background-color: #0d1511;
       color: var(--text-primary);
       border-color: var(--primary);
-      box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.1);
+      box-shadow: 0 0 0 0.25rem rgba(52, 211, 153, 0.16);
     }
     
     .btn-primary {
@@ -126,14 +126,14 @@
     }
     
     .alert-danger {
-      background-color: #fef2f2;
-      border-color: #fecaca;
+      background-color: rgba(248, 113, 113, 0.1);
+      border-color: rgba(248, 113, 113, 0.25);
       color: #f87171;
     }
     
     .alert-success {
-      background-color: #f0fdf4;
-      border-color: #bbf7d0;
+      background-color: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.25);
       color: #16a34a;
     }
     
@@ -157,6 +157,20 @@
     .form-label {
       color: var(--text-primary) !important;
       font-weight: 500;
+    }
+
+    .input-group-text {
+      background-color: #17231d;
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+    }
+
+    .form-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-primary {
+      color: var(--primary) !important;
     }
   </style>
 </head>
