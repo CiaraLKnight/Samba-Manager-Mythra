@@ -157,14 +157,14 @@
           <a class="panel-link" href="{{ url_for('dashboard.shares') }}">View shares <i class="bi bi-arrow-up-right"></i></a>
         </div>
 
-        {% if dashboard.shares.items %}
+        {% if dashboard.shares['items'] %}
         <div class="table-responsive">
           <table class="table dashboard-table align-middle mb-0">
             <thead>
               <tr><th>Share</th><th>Server path</th><th>Type</th></tr>
             </thead>
             <tbody>
-              {% for share in dashboard.shares.items[:8] %}
+              {% for share in dashboard.shares['items'][:8] %}
               <tr>
                 <td><span class="share-name"><i class="bi bi-folder me-2"></i>{{ share.name }}</span></td>
                 <td><code>{{ share.path }}</code></td>
