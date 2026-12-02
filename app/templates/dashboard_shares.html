@@ -22,7 +22,7 @@
         <p>Share definitions detected in the readable Samba configuration files</p>
       </div>
       {% if inventory.status == "available" %}
-      <span class="panel-count">{{ inventory.items|length }} configured</span>
+      <span class="panel-count">{{ inventory['items']|length }} configured</span>
       {% elif inventory.status == "partial" %}
       <span class="panel-count">Partially available</span>
       {% else %}
@@ -30,7 +30,7 @@
       {% endif %}
     </div>
 
-    {% if inventory.items %}
+    {% if inventory['items'] %}
     <div class="table-responsive">
       <table class="table dashboard-table align-middle mb-0">
         <thead>
@@ -40,7 +40,7 @@
           </tr>
         </thead>
         <tbody>
-          {% for share in inventory.items %}
+          {% for share in inventory['items'] %}
           <tr>
             <td><span class="share-name"><i class="bi bi-folder me-2"></i>{{ share.name }}</span></td>
             <td><code>{{ share.path }}</code></td>
