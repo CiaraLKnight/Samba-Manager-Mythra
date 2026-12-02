@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="dashboard-page">
+  <header class="dashboard-header">
+    <div>
+      <div class="eyebrow">MYTHRA STORAGE MANAGER</div>
+      <h1 class="dashboard-title">Configured shares</h1>
+      <p class="dashboard-subtitle">Read-only inventory from Mythra's Samba configuration.</p>
+    </div>
+    <div class="dashboard-header-actions">
+      <a class="btn btn-outline-light btn-sm" href="{{ url_for('dashboard.index') }}">
+        <i class="bi bi-arrow-left me-1"></i> Dashboard
+      </a>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2><i class="bi bi-folder2-open me-2"></i>Share inventory</h2>
+        <p>Share definitions detected in the readable Samba configuration files</p>
+      </div>
+      {% if inventory.status == "available" %}
+      <span class="panel-count">{{ inventory.items|length }} configured</span>
+      {% elif inventory.status == "partial" %}
+      <span class="panel-count">Partially available</span>
+      {% else %}
+      <span class="panel-count">Unavailable</span>
+      {% endif %}
+    </div>
+
+    {% if inventory.items %}
+    <div class="table-responsive">
+      <table class="table dashboard-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Share</th>
+            <th scope="col">Server path</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for share in inventory.items %}
+          <tr>
+            <td><span class="share-name"><i class="bi bi-folder me-2"></i>{{ share.name }}</span></td>
+            <td><code>{{ share.path }}</code></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% elif inventory.status == "unavailable" %}
+    <div class="empty-state">
+      <i class="bi bi-file-lock2"></i>
+      <strong>Share configuration unavailable</strong>
+      <span>{{ inventory.message or "The dashboard process cannot read the Samba configuration files." }}</span>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-folder-x"></i>
+      <strong>No configured shares found</strong>
+      <span>No share sections with a configured path were found.</span>
+    </div>
+    {% endif %}
+
+    {% if inventory.status == "partial" and inventory.message %}
+    <div class="panel-note"><i class="bi bi-info-circle me-1"></i>{{ inventory.message }}</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
