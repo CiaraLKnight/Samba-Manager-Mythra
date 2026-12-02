@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -88,6 +89,10 @@ class DashboardApplicationTests(unittest.TestCase):
                 "/logout",
             },
         )
+
+    def test_legacy_blueprints_are_not_imported(self):
+        self.assertNotIn("app.routes", sys.modules)
+        self.assertNotIn("app.auth", sys.modules)
 
     def test_legacy_management_endpoints_are_not_registered(self):
         forbidden_paths = (
