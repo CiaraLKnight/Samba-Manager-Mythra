@@ -8,10 +8,10 @@ endpoints.
 
 import argparse
 import getpass
+import grp
 import json
 import os
 import re
-import grp
 import tempfile
 from pathlib import Path
 
@@ -20,18 +20,12 @@ from werkzeug.security import generate_password_hash
 
 DEFAULT_USER_STORE = Path("/var/lib/mythra-storage-manager/users.json")
 SERVICE_GROUP = "mythra-dashboard"
-USERNAME_PATTERN = re.compile(r"^[a-zA-Z0-9_.-]{1,64}$")
+USERNAME_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$")
 
 
 def main():
     parser = argparse.ArgumentParser(description="Provision a dashboard login")
     parser.add_argument("username", help="Dashboard username")
-    parser.add_argument(
-        "--user-store",
-        type=Path,
-        default=DEFAULT_USER_STORE,
-        help=argparse.SUPPRESS,
-    )
     args = parser.parse_args()
 
     if os.geteuid() != 0:
@@ -51,7 +45,7 @@ def main():
     if password != confirmation:
         parser.error("Passwords do not match.")
 
-    store_path = args.user_store
+    store_path = DEFAULT_USER_STORE
     store_path.parent.mkdir(mode=0o750, parents=True, exist_ok=True)
     os.chown(store_path.parent, 0, service_gid)
     os.chmod(store_path.parent, 0o750)
