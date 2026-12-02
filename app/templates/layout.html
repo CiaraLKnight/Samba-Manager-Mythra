@@ -4,6 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mythra Storage Manager</title>
+  <script>
+    // Unregister the inherited Samba Manager service worker and purge its
+    // old cache so authenticated dashboard pages cannot remain available offline.
+    (function () {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          registrations.forEach(function (registration) {
+            var worker = registration.active || registration.waiting || registration.installing;
+            if (worker && worker.scriptURL.endsWith("/static/sw.js")) {
+              registration.unregister();
+            }
+          });
+        }).catch(function () {});
+      }
+      if ("caches" in window) {
+        caches.keys().then(function (names) {
+          return Promise.all(names.filter(function (name) {
+            return name.startsWith("samba-manager-");
+          }).map(function (name) {
+            return caches.delete(name);
+          }));
+        }).catch(function () {});
+      }
+    })();
+  </script>
+
 
 
 
