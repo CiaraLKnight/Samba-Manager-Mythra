@@ -180,8 +180,9 @@ def _get_mount_status(name, path):
     result = _run_read_only(
         [
             "findmnt",
+            "--kernel",
             "--json",
-            "--target",
+            "--mountpoint",
             path,
             "--output",
             "TARGET,SOURCE,FSTYPE,OPTIONS",
