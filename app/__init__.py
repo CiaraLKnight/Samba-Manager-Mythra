@@ -66,6 +66,11 @@ def create_app(test_config=None):
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(dashboard_auth_bp)
 
+    # Login gets a tighter limit than the general authenticated dashboard.
+    app.view_functions["dashboard_auth.login"] = limiter.limit(
+        "5 per minute; 30 per hour"
+    )(app.view_functions["dashboard_auth.login"])
+
     @login_manager.user_loader
     def load_user(user_id):
         return DashboardUser.get(user_id)
