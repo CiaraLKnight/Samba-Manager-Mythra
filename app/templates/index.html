@@ -10,7 +10,7 @@
     </div>
     <div class="dashboard-header-actions">
       <span class="last-updated"><i class="bi bi-clock-history me-1"></i> {{ now.strftime("%b %d, %Y · %I:%M %p") }}</span>
-      <a class="btn btn-outline-light btn-sm" href="{{ url_for('main.index') }}">
+      <a class="btn btn-outline-light btn-sm" href="{{ url_for('dashboard.index') }}">
         <i class="bi bi-arrow-clockwise me-1"></i> Refresh
       </a>
     </div>
@@ -154,7 +154,7 @@
             <h2><i class="bi bi-folder-symlink me-2"></i>Shared folders</h2>
             <p>Shares currently found in the Samba configuration</p>
           </div>
-          <a class="panel-link" href="{{ url_for('main.shares') }}">View shares <i class="bi bi-arrow-up-right"></i></a>
+          <a class="panel-link" href="{{ url_for('dashboard.shares') }}">View shares <i class="bi bi-arrow-up-right"></i></a>
         </div>
 
         {% if dashboard.shares.items %}
