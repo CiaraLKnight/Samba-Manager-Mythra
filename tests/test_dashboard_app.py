@@ -139,6 +139,17 @@ class DashboardApplicationTests(unittest.TestCase):
         self.assertIn(b"Storage locations", response.data)
 
     @patch("app.dashboard_routes.get_dashboard_data")
+    def test_dashboard_html_is_not_cacheable(self, get_data):
+        get_data.return_value = self.dashboard_data()
+        self._login()
+
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertEqual(response.headers["X-Frame-Options"], "DENY")
+        self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+
+    @patch("app.dashboard_routes.get_dashboard_data")
     def test_shares_page_is_read_only(self, get_data):
         get_data.return_value = self.dashboard_data()
         self._login()
