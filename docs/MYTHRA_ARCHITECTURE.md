@@ -73,6 +73,35 @@ NFS capacity is reported per export and must not be summed across parent and nes
 
 All system commands use argument arrays, fixed arguments, and a short timeout. The collector does not call sudo or perform writes. Missing permissions, unsupported command output, and collection failures must be represented as unknown or unavailable—not as healthy status or zero usage.
 
+## Dashboard application isolation
+
+The active Flask application factory registers only these application routes:
+- `GET /`: authenticated system and storage dashboard.
+- `GET /shares`: authenticated, read-only Samba share inventory.
+- `GET/POST /login`: dashboard login.
+- `POST /logout`: dashboard logout.
+- Flask's static-file route for application assets.
+
+The inherited Samba Manager administration and account-registration blueprints are
+not imported or registered by the active application. The old route and utility
+modules remain in the repository for later refactoring, but are not part of the
+runtime route map. The dashboard must not gain sudo access.
+
+Dashboard login records are read from
+`/var/lib/mythra-storage-manager/users.json`. The web process can read this
+file but does not manage accounts. The root-run
+`scripts/create_dashboard_user.py` utility provisions password hashes; there
+is no public registration endpoint.
+
+The application requires `MYTHRA_STORAGE_MANAGER_SECRET_KEY` at startup.
+HTML responses are marked no-store, logout uses a CSRF-protected POST, the
+login endpoint has a tighter rate limit, and the inherited Samba Manager
+service worker is unregistered and its old cache removed by the page shell.
+
+The development runner binds to loopback by default. Production deployment,
+TLS/reverse-proxy configuration, systemd sandboxing, and final service-account
+permission verification remain separate deployment tasks.
+
 ## Development rules
 
 - Keep Mythra-specific work on the `mythra-integration` branch.
