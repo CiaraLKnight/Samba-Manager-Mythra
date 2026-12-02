@@ -1,3 +1,10 @@
+"""Flask application factory for the isolated Mythra dashboard.
+
+Only read-only dashboard routes and dashboard login/logout are registered.
+The inherited Samba Manager administration blueprints are intentionally not
+imported or registered here.
+"""
+
 import os
 
 from flask import Flask
@@ -7,50 +14,77 @@ from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
 
-    # Use persistent secret key with fallback to environment variable
-    secret_key = os.environ.get("SAMBA_MANAGER_SECRET_KEY") or os.environ.get(
-        "SECRET_KEY"
-    )
-    if secret_key:
-        app.config["SECRET_KEY"] = secret_key
-    else:
-        # Generate a more secure key (32 bytes = 256 bits)
-        app.config["SECRET_KEY"] = os.urandom(32).hex()
-        print(
-            "WARNING: Using generated secret key. Set SAMBA_MANAGER_SECRET_KEY environment variable for production."
-        )
+    cookie_secure = os.environ.get(
+        "MYTHRA_STORAGE_MANAGER_COOKIE_SECURE", "1"
+    ).strip().lower() not in {"0", "false", "no"}
 
-    # Initialize Flask-Limiter for rate limiting
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("MYTHRA_STORAGE_MANAGER_SECRET_KEY"),
+        USER_STORE=os.environ.get(
+            "MYTHRA_STORAGE_MANAGER_USERS_FILE",
+            "/var/lib/mythra-storage-manager/users.json",
+        ),
+        SESSION_COOKIE_NAME="mythra_storage_manager_session",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SECURE=cookie_secure,
+        SESSION_COOKIE_SAMESITE="Lax",
+        REMEMBER_COOKIE_HTTPONLY=True,
+        REMEMBER_COOKIE_SECURE=cookie_secure,
+        WTF_CSRF_ENABLED=True,
+        MAX_CONTENT_LENGTH=1024 * 1024,
+    )
+
+    if test_config:
+        app.config.update(test_config)
+
+    if not app.config.get("SECRET_KEY"):
+        if app.config.get("TESTING"):
+            app.config["SECRET_KEY"] = "test-only-secret-key"
+        else:
+            raise RuntimeError(
+                "MYTHRA_STORAGE_MANAGER_SECRET_KEY must be configured before startup."
+            )
+
     limiter = Limiter(
         app=app,
         key_func=get_remote_address,
         default_limits=["200 per day", "50 per hour"],
     )
-    app.limiter = limiter  # Store limiter in app for access from blueprints
+    app.limiter = limiter
 
-    # Initialize Flask-Login
     login_manager = LoginManager()
     login_manager.init_app(app)
-    login_manager.login_view = "auth.login"
+    login_manager.login_view = "dashboard_auth.login"
+    login_manager.session_protection = "strong"
 
-    # Initialize CSRF Protection
-    csrf = CSRFProtect(app)
+    from .dashboard_auth import DashboardUser, bp as dashboard_auth_bp
+    from .dashboard_routes import bp as dashboard_bp
 
-    from .routes import bp as main_bp
-
-    app.register_blueprint(main_bp)
-
-    from .auth import bp as auth_bp
-
-    app.register_blueprint(auth_bp)
+    app.register_blueprint(dashboard_bp)
+    app.register_blueprint(dashboard_auth_bp)
 
     @login_manager.user_loader
     def load_user(user_id):
-        from .auth import User
+        return DashboardUser.get(user_id)
 
-        return User.get(user_id)
+    CSRFProtect(app)
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+
+        # Authenticated dashboard pages must not be stored in browser or
+        # intermediary caches. The inherited service worker is not registered.
+        if response.mimetype == "text/html":
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+
+        return response
 
     return app
