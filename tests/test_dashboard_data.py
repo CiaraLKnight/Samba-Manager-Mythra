@@ -136,6 +136,52 @@ class DashboardDataTests(unittest.TestCase):
         self.assertIsNone(_parse_df_usage("header\nnot-a-valid-row"))
 
     @patch("app.dashboard_data._run_read_only")
+    def test_nfs_mount_remains_mounted_when_capacity_is_permission_denied(
+        self, run_command
+    ):
+        mount_path = "/srv/mythra/shared/shared-photos"
+        run_command.side_effect = [
+            SimpleNamespace(
+                returncode=0,
+                stdout=(
+                    '{"filesystems": [{"target": "/srv/mythra/shared/shared-photos", '
+                    '"source": "10.0.0.254:/mythra-media/shared/shared-photos", '
+                    '"fstype": "nfs4"}]}'
+                ),
+            ),
+            SimpleNamespace(
+                returncode=1,
+                stdout="",
+                stderr="df: Permission denied",
+            ),
+        ]
+
+        mount = _get_mount_status("Shared Photos", mount_path)
+
+        self.assertEqual(mount["status"], "mounted")
+        self.assertEqual(mount["filesystem"], "nfs4")
+        self.assertEqual(
+            mount["source"],
+            "10.0.0.254:/mythra-media/shared/shared-photos",
+        )
+        self.assertIsNone(mount["total_bytes"])
+        self.assertIsNone(mount["percent_used"])
+
+        findmnt_command = run_command.call_args_list[0].args[0]
+        self.assertEqual(
+            findmnt_command,
+            [
+                "findmnt",
+                "--kernel",
+                "--json",
+                "--mountpoint",
+                mount_path,
+                "--output",
+                "TARGET,SOURCE,FSTYPE,OPTIONS",
+            ],
+        )
+
+    @patch("app.dashboard_data._run_read_only")
     def test_non_nfs_path_does_not_report_disk_capacity(self, run_command):
         run_command.return_value = SimpleNamespace(
             returncode=0,
