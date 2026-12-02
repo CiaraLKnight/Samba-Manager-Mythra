@@ -31,9 +31,13 @@ jobs:
         python -m py_compile app/auth.py
         python -m py_compile app/samba_utils.py
         python -m py_compile app/dashboard_data.py
+        python -m py_compile app/dashboard_auth.py
+        python -m py_compile app/dashboard_routes.py
         python -m py_compile tests/test_dashboard_data.py
+        python -m py_compile tests/test_dashboard_app.py
+        python -m py_compile scripts/create_dashboard_user.py
 
-    - name: Run dashboard data tests
+    - name: Run dashboard application and data tests
       run: |
         python -m unittest discover -s tests -v
 
@@ -58,8 +62,12 @@ jobs:
         sys.path.insert(0, '.')
         try:
             from app import create_app
-            app = create_app()
-            print('App created successfully')
+            app = create_app({
+                'TESTING': True,
+                'SECRET_KEY': 'ci-test-only-secret',
+                'WTF_CSRF_ENABLED': False
+            })
+            print('Isolated dashboard app created successfully')
             print('App name:', app.name)
             print('Debug mode:', app.debug)
         except Exception as e:
