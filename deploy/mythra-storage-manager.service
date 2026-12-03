@@ -14,7 +14,6 @@ Group=mythra-dashboard
 WorkingDirectory=/opt/mythra-storage-manager
 EnvironmentFile=/etc/mythra-storage-manager/app.env
 LoadCredential=flask-secret:/etc/mythra-storage-manager/flask-secret
-Environment=MYTHRA_STORAGE_MANAGER_SECRET_KEY_FILE=%d/flask-secret
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
 
