@@ -15,9 +15,12 @@ from flask_wtf.csrf import CSRFProtect
 
 
 def _load_secret_key():
-    """Load the signing key from a systemd credential, with env fallback for dev."""
-    credential_path = os.environ.get(
-        "MYTHRA_STORAGE_MANAGER_SECRET_KEY_FILE"
+    """Load the signing key from systemd credentials, with dev-only fallbacks."""
+    credential_directory = os.environ.get("CREDENTIALS_DIRECTORY")
+    credential_path = (
+        os.path.join(credential_directory, "flask-secret")
+        if credential_directory
+        else os.environ.get("MYTHRA_STORAGE_MANAGER_SECRET_KEY_FILE")
     )
     if credential_path:
         try:
