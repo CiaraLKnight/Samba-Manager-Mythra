@@ -79,6 +79,36 @@ class DashboardApplicationTests(unittest.TestCase):
         )
 
 
+    def test_secret_key_loads_from_systemd_credential_file(self):
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", delete=False
+        ) as credential_file:
+            credential_file.write("credential-only-signing-key")
+            credential_path = credential_file.name
+
+        try:
+            with patch.dict(
+                os.environ,
+                {"MYTHRA_STORAGE_MANAGER_SECRET_KEY_FILE": credential_path},
+            ):
+                app = create_app({"TESTING": True})
+
+            self.assertEqual(
+                app.config["SECRET_KEY"],
+                "credential-only-signing-key",
+            )
+        finally:
+            os.unlink(credential_path)
+
+    def test_missing_systemd_secret_credential_fails_startup(self):
+        missing_path = os.path.join(self.temp_dir.name, "missing-secret")
+        with patch.dict(
+            os.environ,
+            {"MYTHRA_STORAGE_MANAGER_SECRET_KEY_FILE": missing_path},
+        ):
+            with self.assertRaisesRegex(RuntimeError, "credential is unavailable"):
+                create_app({"TESTING": True})
+
     def test_production_rate_limit_defaults_use_local_redis_and_fail_closed(self):
         with patch.dict(
             os.environ,
