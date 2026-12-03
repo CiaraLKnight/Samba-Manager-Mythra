@@ -95,8 +95,9 @@ is no public registration endpoint.
 
 The application requires a dashboard signing key at startup. In production,
 systemd supplies this key through `LoadCredential=` from the root-only
-`/etc/mythra-storage-manager/flask-secret` file; the key is not placed in the
-service environment. Local development may use
+`/etc/mythra-storage-manager/flask-secret` file. The application reads it
+from the system-provided `CREDENTIALS_DIRECTORY`; the key is not placed in
+the service environment. Local development may use
 `MYTHRA_STORAGE_MANAGER_SECRET_KEY` as an environment-variable fallback.
 HTML responses are marked no-store, logout uses a CSRF-protected POST, and the
 inherited Samba Manager service worker is unregistered and its old cache
