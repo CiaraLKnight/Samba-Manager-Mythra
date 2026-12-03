@@ -31,6 +31,7 @@ class DashboardApplicationTests(unittest.TestCase):
                 "USER_STORE": self.user_store,
                 "WTF_CSRF_ENABLED": False,
                 "SESSION_COOKIE_SECURE": False,
+                "RATELIMIT_STORAGE_URI": "memory://",
             }
         )
         self.client = self.app.test_client()
@@ -76,6 +77,30 @@ class DashboardApplicationTests(unittest.TestCase):
             data={"username": "cici", "password": "correct-horse-battery"},
             follow_redirects=True,
         )
+
+
+    def test_production_rate_limit_defaults_use_local_redis_and_fail_closed(self):
+        with patch.dict(
+            os.environ,
+            {"MYTHRA_STORAGE_MANAGER_REDIS_URL": "redis://127.0.0.1:6379/0"},
+        ):
+            app = create_app(
+                {
+                    "TESTING": True,
+                    "SECRET_KEY": "test-only-secret",
+                }
+            )
+
+        self.assertEqual(
+            app.config["RATELIMIT_STORAGE_URI"],
+            "redis://127.0.0.1:6379/0",
+        )
+        self.assertEqual(
+            app.config["RATELIMIT_STRATEGY"],
+            "sliding-window-counter",
+        )
+        self.assertFalse(app.config["RATELIMIT_IN_MEMORY_FALLBACK_ENABLED"])
+        self.assertFalse(app.config["RATELIMIT_SWALLOW_ERRORS"])
 
     def test_only_dashboard_and_authentication_routes_are_registered(self):
         routes = {rule.rule for rule in self.app.url_map.iter_rules()}
