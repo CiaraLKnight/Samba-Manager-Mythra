@@ -94,9 +94,16 @@ file but does not manage accounts. The root-run
 is no public registration endpoint.
 
 The application requires `MYTHRA_STORAGE_MANAGER_SECRET_KEY` at startup.
-HTML responses are marked no-store, logout uses a CSRF-protected POST, the
-login endpoint has a tighter rate limit, and the inherited Samba Manager
-service worker is unregistered and its old cache removed by the page shell.
+HTML responses are marked no-store, logout uses a CSRF-protected POST, and the
+inherited Samba Manager service worker is unregistered and its old cache
+removed by the page shell.
+
+Rate-limit counters use the local Redis service at
+`redis://127.0.0.1:6379/0` by default. The deployment must not use the
+in-memory backend or silently fall back to it: Redis errors are not swallowed,
+and in-memory fallback is disabled. The sliding-window-counter strategy is
+used for the application defaults and the tighter login limit. Redis is bound
+to Mythra loopback only. Gunicorn must run only after Redis is available.
 
 The development runner binds to loopback by default. Production deployment,
 TLS/reverse-proxy configuration, systemd sandboxing, and final service-account
