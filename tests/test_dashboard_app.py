@@ -100,6 +100,23 @@ class DashboardApplicationTests(unittest.TestCase):
         finally:
             os.unlink(credential_path)
 
+    def test_secret_key_loads_from_systemd_credentials_directory(self):
+        with tempfile.TemporaryDirectory() as credential_directory:
+            credential_path = os.path.join(credential_directory, "flask-secret")
+            with open(credential_path, "w", encoding="utf-8") as credential_file:
+                credential_file.write("systemd-credentials-signing-key")
+
+            with patch.dict(
+                os.environ,
+                {"CREDENTIALS_DIRECTORY": credential_directory},
+            ):
+                app = create_app({"TESTING": True})
+
+            self.assertEqual(
+                app.config["SECRET_KEY"],
+                "systemd-credentials-signing-key",
+            )
+
     def test_missing_systemd_secret_credential_fails_startup(self):
         missing_path = os.path.join(self.temp_dir.name, "missing-secret")
         with patch.dict(
