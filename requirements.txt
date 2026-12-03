@@ -3,3 +3,4 @@ flask-login
 Flask-Limiter[redis]==4.1.1
 flask-wtf
 wtforms
+gunicorn==27.0.1
