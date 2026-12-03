@@ -18,7 +18,7 @@ Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
 
 ExecStartPre=/usr/bin/redis-cli -h 127.0.0.1 ping
-ExecStart=/opt/mythra-storage-manager/.venv/bin/gunicorn --workers 2 --worker-class sync --bind 127.0.0.1:8080 --access-logfile - --error-logfile - --capture-output --timeout 60 --graceful-timeout 30 --keep-alive 5 wsgi:app
+ExecStart=/opt/mythra-storage-manager/.venv/bin/gunicorn --workers 2 --worker-class sync --bind 127.0.0.1:8080 --access-logfile - --error-logfile - --capture-output --timeout 60 --graceful-timeout 30 --keep-alive 5 --no-control-socket wsgi:app
 
 Restart=on-failure
 RestartSec=5
