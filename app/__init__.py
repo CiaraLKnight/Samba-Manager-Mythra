@@ -79,7 +79,7 @@ def create_app(test_config=None):
             app.config["SECRET_KEY"] = "test-only-secret-key"
         else:
             raise RuntimeError(
-                "MYTHRA_STORAGE_MANAGER_SECRET_KEY must be configured before startup."
+                "A dashboard signing-key credential must be configured before startup."
             )
 
     limiter = Limiter(
