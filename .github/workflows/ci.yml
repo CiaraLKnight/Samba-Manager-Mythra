@@ -26,6 +26,7 @@ jobs:
     - name: Check Python syntax
       run: |
         python -m py_compile run.py
+        python -m py_compile wsgi.py
         python -m py_compile app/__init__.py
         python -m py_compile app/routes.py
         python -m py_compile app/auth.py
