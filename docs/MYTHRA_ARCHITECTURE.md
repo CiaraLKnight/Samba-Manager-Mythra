@@ -105,9 +105,14 @@ and in-memory fallback is disabled. The sliding-window-counter strategy is
 used for the application defaults and the tighter login limit. Redis is bound
 to Mythra loopback only. Gunicorn must run only after Redis is available.
 
-The development runner binds to loopback by default. Production deployment,
-TLS/reverse-proxy configuration, systemd sandboxing, and final service-account
-permission verification remain separate deployment tasks.
+The development runner binds to loopback by default. Production WSGI uses
+Gunicorn through the top-level `wsgi.py` entry point. The proposed systemd
+unit binds Gunicorn to `127.0.0.1:8080`, requires the local Redis service,
+and uses a dedicated unprivileged `mythra-dashboard` identity. Its filesystem
+sandbox is read-only, hides home directories, uses private temporary/device
+namespaces, drops all Linux capabilities, and restricts address families to
+Unix and IP sockets. The service is not exposed to the LAN directly; a later
+reverse-proxy/TLS design must preserve VPN-only access.
 
 ## Development rules
 
