@@ -116,7 +116,9 @@ unit binds Gunicorn to `127.0.0.1:8080`, requires the local Redis service,
 and uses a dedicated unprivileged `mythra-dashboard` identity. Its filesystem
 sandbox is read-only, hides home directories, uses private temporary/device
 namespaces, drops all Linux capabilities, and restricts address families to
-Unix and IP sockets. The service is not exposed to the LAN directly; a later
+Unix and IP sockets. Gunicorn's optional local control socket is disabled
+because operational control is provided by systemd signals and logs, and the
+service has no writable home directory. The service is not exposed to the LAN directly; a later
 reverse-proxy/TLS design must preserve VPN-only access.
 
 ## Development rules
