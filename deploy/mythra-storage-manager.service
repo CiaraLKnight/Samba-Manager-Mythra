@@ -1,0 +1,50 @@
+[Unit]
+Description=Mythra Storage Manager read-only dashboard
+Documentation=https://github.com/CiaraLKnight/Samba-Manager-Mythra
+Requires=redis-server.service
+After=redis-server.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=mythra-dashboard
+Group=mythra-dashboard
+WorkingDirectory=/opt/mythra-storage-manager
+EnvironmentFile=/etc/mythra-storage-manager/app.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+
+ExecStartPre=/usr/bin/redis-cli -h 127.0.0.1 ping
+ExecStart=/opt/mythra-storage-manager/.venv/bin/gunicorn --workers 2 --worker-class sync --bind 127.0.0.1:8080 --access-logfile - --error-logfile - --capture-output --timeout 60 --graceful-timeout 30 --keep-alive 5 wsgi:app
+
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=30
+TimeoutStopSec=45
+UMask=0027
+LimitNOFILE=4096
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
