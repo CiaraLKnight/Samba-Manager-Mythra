@@ -14,6 +14,26 @@ from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 
 
+def _load_secret_key():
+    """Load the signing key from a systemd credential, with env fallback for dev."""
+    credential_path = os.environ.get(
+        "MYTHRA_STORAGE_MANAGER_SECRET_KEY_FILE"
+    )
+    if credential_path:
+        try:
+            with open(credential_path, "r", encoding="utf-8") as credential_file:
+                secret_key = credential_file.read().strip()
+        except OSError as exc:
+            raise RuntimeError(
+                "The configured dashboard signing-key credential is unavailable."
+            ) from exc
+        if not secret_key:
+            raise RuntimeError("The dashboard signing-key credential is empty.")
+        return secret_key
+
+    return os.environ.get("MYTHRA_STORAGE_MANAGER_SECRET_KEY")
+
+
 def create_app(test_config=None):
     app = Flask(__name__)
 
@@ -22,7 +42,7 @@ def create_app(test_config=None):
     ).strip().lower() not in {"0", "false", "no"}
 
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get("MYTHRA_STORAGE_MANAGER_SECRET_KEY"),
+        SECRET_KEY=_load_secret_key(),
         USER_STORE=os.environ.get(
             "MYTHRA_STORAGE_MANAGER_USERS_FILE",
             "/var/lib/mythra-storage-manager/users.json",
