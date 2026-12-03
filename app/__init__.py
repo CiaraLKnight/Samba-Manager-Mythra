@@ -35,6 +35,20 @@ def create_app(test_config=None):
         REMEMBER_COOKIE_SECURE=cookie_secure,
         WTF_CSRF_ENABLED=True,
         MAX_CONTENT_LENGTH=1024 * 1024,
+        # Production rate-limit state is shared across Gunicorn workers and
+        # persists across application restarts. Tests explicitly override this.
+        RATELIMIT_STORAGE_URI=os.environ.get(
+            "MYTHRA_STORAGE_MANAGER_REDIS_URL",
+            "redis://127.0.0.1:6379/0",
+        ),
+        RATELIMIT_STORAGE_OPTIONS={
+            "socket_connect_timeout": 2,
+            "socket_timeout": 2,
+            "health_check_interval": 30,
+        },
+        RATELIMIT_STRATEGY="sliding-window-counter",
+        RATELIMIT_IN_MEMORY_FALLBACK_ENABLED=False,
+        RATELIMIT_SWALLOW_ERRORS=False,
     )
 
     if test_config:
@@ -52,6 +66,13 @@ def create_app(test_config=None):
         app=app,
         key_func=get_remote_address,
         default_limits=["200 per day", "50 per hour"],
+        storage_uri=app.config["RATELIMIT_STORAGE_URI"],
+        storage_options=app.config["RATELIMIT_STORAGE_OPTIONS"],
+        strategy=app.config["RATELIMIT_STRATEGY"],
+        in_memory_fallback_enabled=app.config[
+            "RATELIMIT_IN_MEMORY_FALLBACK_ENABLED"
+        ],
+        swallow_errors=app.config["RATELIMIT_SWALLOW_ERRORS"],
     )
     app.limiter = limiter
 
@@ -91,5 +112,4 @@ def create_app(test_config=None):
             response.headers["Expires"] = "0"
 
         return response
-
     return app
