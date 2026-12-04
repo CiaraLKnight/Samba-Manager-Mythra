@@ -12,6 +12,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 
 def _load_secret_key():
@@ -76,6 +77,11 @@ def create_app(test_config=None):
 
     if test_config:
         app.config.update(test_config)
+
+    # Gunicorn is reachable only through local Caddy on loopback. Trust exactly
+    # one proxy's client-IP and scheme headers; do not trust forwarded host or
+    # arbitrary proxy chains.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     if not app.config.get("SECRET_KEY"):
         if app.config.get("TESTING"):
