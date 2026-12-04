@@ -1,0 +1,12 @@
+{
+    # HTTPS is provided on the LAN interface only. Do not create an HTTP
+    # redirect listener on port 80.
+    auto_https disable_redirects
+}
+
+https://10.0.0.251 {
+    bind 10.0.0.251
+    tls internal
+
+    reverse_proxy 127.0.0.1:8080
+}
