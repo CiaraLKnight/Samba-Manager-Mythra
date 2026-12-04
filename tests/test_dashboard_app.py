@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from flask import request
 from werkzeug.security import generate_password_hash
 
 from app import create_app
@@ -194,6 +195,28 @@ class DashboardApplicationTests(unittest.TestCase):
         for path in forbidden_paths:
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 404)
+
+    def test_trusted_reverse_proxy_forwards_only_client_ip_and_https_scheme(self):
+        self.app.add_url_rule(
+            "/_proxy-test",
+            view_func=lambda: f"{request.remote_addr}|{request.scheme}|{request.host}",
+        )
+
+        response = self.client.get(
+            "/_proxy-test",
+            headers={
+                "X-Forwarded-For": "192.0.2.44",
+                "X-Forwarded-Proto": "https",
+                "X-Forwarded-Host": "spoofed.invalid",
+            },
+            environ_overrides={"REMOTE_ADDR": "127.0.0.1"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_data(as_text=True),
+            "192.0.2.44|https|localhost",
+        )
 
     def test_dashboard_requires_authentication(self):
         response = self.client.get("/")
