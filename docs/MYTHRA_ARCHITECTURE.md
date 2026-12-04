@@ -118,8 +118,13 @@ sandbox is read-only, hides home directories, uses private temporary/device
 namespaces, drops all Linux capabilities, and restricts address families to
 Unix and IP sockets. Gunicorn's optional local control socket is disabled
 because operational control is provided by systemd signals and logs, and the
-service has no writable home directory. The service is not exposed to the LAN directly; a later
-reverse-proxy/TLS design must preserve VPN-only access.
+service has no writable home directory. The service is not exposed to the LAN directly. Version 1.0 uses a Caddy
+reverse proxy bound only to Mythra's LAN IPv4 address `10.0.0.251:443`,
+with Caddy's internal CA and a reverse proxy to Gunicorn on loopback.
+Automatic HTTP redirects are disabled, so Caddy does not need a port-80
+listener. Clients must trust Caddy's public root certificate. The Caddy root
+private key remains on Mythra. Remote access and VPN integration are deferred
+to Version 2.0.
 
 ## Development rules
 
