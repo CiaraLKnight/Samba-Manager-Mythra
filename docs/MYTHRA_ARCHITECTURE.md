@@ -121,8 +121,10 @@ because operational control is provided by systemd signals and logs, and the
 service has no writable home directory. The service is not exposed to the LAN directly. Version 1.0 uses a Caddy
 reverse proxy bound only to Mythra's LAN IPv4 address `10.0.0.251:443`,
 with Caddy's internal CA and a reverse proxy to Gunicorn on loopback.
-Automatic HTTP redirects are disabled, so Caddy does not need a port-80
-listener. Clients must trust Caddy's public root certificate. The Caddy root
+Flask trusts exactly one local proxy hop for the client IP and HTTPS scheme,
+but does not trust forwarded host values or longer proxy chains. Automatic
+HTTP redirects are disabled, so Caddy does not need a port-80 listener.
+Clients must trust Caddy's public root certificate. The Caddy root
 private key remains on Mythra. Remote access and VPN integration are deferred
 to Version 2.0.
 
